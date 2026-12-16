@@ -11,7 +11,7 @@ Trending is **velocity** (stars/day), not quality alone. This repo is positioned
 
 ## Week 0 — ship
 
-1. Push `main`, enable GitHub Actions badge in README.
+1. Push the verified branch and run `make check` locally before merge. This repository does not use GitHub Actions.
 2. Open 3 issues labeled `good first issue` (docs, CLI hook, TraceBench report HTML).
 3. Pin **one screenshot** of `context-sandbox demo` output in README.
 

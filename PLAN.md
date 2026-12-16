@@ -15,7 +15,7 @@ This repo becomes the **open, measurable, integratable** context tool — not a 
 | **Store** | Durable SQLite FTS5 per session; handles never inline full bodies |
 | **Retrieve** | Safe FTS queries + fallback substring for evidence recall |
 | **Strategies** | Compare inline / truncate / sandbox-meta / sandbox+FTS pulls |
-| **Measure** | In-repo benchmark suite + CI gate + HTML report |
+| **Measure** | In-repo benchmark suite + local gate + HTML report |
 | **Integrate** | MCP server, Claude Code hooks, Cursor/TraceBench/agent-evals runbooks |
 | **Harden** | Adversarial tool-output tests (injection, hyphens, colons, concurrency) |
 
@@ -31,7 +31,7 @@ This repo becomes the **open, measurable, integratable** context tool — not a 
 | **Codex / OpenCode** | `integrations/CODEX.md`, `OPENCODE.md` | Build |
 | **TraceBench** | Bridge + example strategy in `data/benchmarks/` | Build |
 | **agent-evals-lab** | Stage 7 fuzz fixtures + `integrations/AGENT_EVALS.md` | Build |
-| **CI** | `scripts/bench_gate.sh` + GitHub Actions | Build |
+| **Local validation** | `scripts/bench_gate.sh` + `scripts/verify.sh` | Done |
 
 ---
 
@@ -51,7 +51,7 @@ This repo becomes the **open, measurable, integratable** context tool — not a 
 | 4.3 | Post-tool hook replaces large `tool_output` | `tests/test_hooks_module.py` |
 | 4.4 | Summarize-lines strategy (deterministic) | `tests/test_summarize.py` |
 | 4.5 | TraceBench export artifact | `tests/test_tracebench_export.py` |
-| 5.1 | `bench_gate.sh` exit 0 in CI | workflow |
+| 5.1 | `bench_gate.sh` exits 0 | `make check` |
 
 ---
 
