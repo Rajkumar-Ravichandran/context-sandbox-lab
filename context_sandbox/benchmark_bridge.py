@@ -1,0 +1,35 @@
+"""Build TraceBench-compatible strategy call lists from a sandbox run."""
+
+from __future__ import annotations
+
+from context_sandbox.metrics import estimate_tokens
+from context_sandbox.sandbox import ToolSandbox
+
+
+def sandbox_strategy_calls(
+    full_output: str,
+    required_evidence: list[str],
+    *,
+    preview_chars: int = 400,
+) -> list[str]:
+    """Return context "calls" after ingest + evidence pulls (offline simulation)."""
+    sandbox = ToolSandbox(preview_chars=preview_chars)
+    try:
+        packet = sandbox.ingest("tool", full_output)
+        calls = [packet.context_text]
+        calls.extend(sandbox.pull_evidence(packet.handle, required_evidence))
+        return calls
+    finally:
+        sandbox.close()
+
+
+def calls_byte_total(calls: list[str]) -> int:
+    return sum(len(c.encode("utf-8")) for c in calls)
+
+
+def evidence_recall(calls: list[str], required_evidence: list[str]) -> float:
+    joined = "\n".join(calls)
+    if not required_evidence:
+        return 1.0
+    kept = sum(1 for item in required_evidence if item in joined)
+    return kept / len(required_evidence)
