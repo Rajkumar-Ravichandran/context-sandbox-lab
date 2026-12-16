@@ -30,12 +30,16 @@ def test_augment_adds_sandbox_strategy() -> None:
     assert len(joined) < len(SAMPLE["cases"][0]["strategies"]["full-output"]["calls"][0])
 
 
-def test_exported_file_when_tracebench_present() -> None:
+def test_augment_is_deterministic() -> None:
+    assert augment_benchmark(SAMPLE) == augment_benchmark(SAMPLE)
+
+
+def test_exported_file_when_tracebench_present(tmp_path: Path) -> None:
     src = Path(__file__).resolve().parents[1].parent / "TraceBench" / "examples" / "context-benchmark.json"
     if not src.is_file():
         return
     from context_sandbox.tracebench_export import export
 
-    out = export(src)
+    out = export(src, tmp_path / "tracebench-with-sandbox.json")
     data = json.loads(out.read_text())
     assert "sandbox-fts" in data["cases"][0]["strategies"]

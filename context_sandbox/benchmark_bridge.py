@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from context_sandbox.metrics import estimate_tokens
 from context_sandbox.sandbox import ToolSandbox
 
 
@@ -11,13 +10,20 @@ def sandbox_strategy_calls(
     required_evidence: list[str],
     *,
     preview_chars: int = 400,
+    stable_handle: str | None = None,
 ) -> list[str]:
-    """Return context "calls" after ingest + evidence pulls (offline simulation)."""
+    """Return context "calls" after ingest + evidence pulls (offline simulation).
+
+    Set ``stable_handle`` when the calls become a checked-in benchmark artifact.
+    Runtime sandbox handles remain random by default.
+    """
     sandbox = ToolSandbox(preview_chars=preview_chars)
     try:
         packet = sandbox.ingest("tool", full_output)
         calls = [packet.context_text]
         calls.extend(sandbox.pull_evidence(packet.handle, required_evidence))
+        if stable_handle is not None:
+            calls = [call.replace(packet.handle, stable_handle) for call in calls]
         return calls
     finally:
         sandbox.close()
