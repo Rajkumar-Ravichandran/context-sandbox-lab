@@ -1,51 +1,45 @@
 # Context sandbox lab
 
-**Keep tool output out of your agent’s context window** — store offline, search with SQLite FTS5, **prove** byte reduction and evidence recall (the pattern behind the fastest-growing agent-harness repos in Dec 2026).
+Open **context tool** for coding agents: store bulky tool output **outside** the context window, **search** with SQLite FTS5, **prove** byte reduction and evidence recall, and **integrate** via MCP + platform runbooks.
 
-Inspired by the sandbox + search idea in [context-mode](https://github.com/mksglu/context-mode); this repo is the **open eval harness** + Python reference, wired to [TraceBench](https://github.com/Rajkumar-Ravichandran/TraceBench) benchmarks.
+Inspired by the Dec 2026 surge in [context-mode](https://github.com/mksglu/context-mode); this repo is the **measurable, integratable** stack — benchmark gates, persistent sessions, hooks, and sibling links to [TraceBench](https://github.com/Rajkumar-Ravichandran/TraceBench) and [agent-evals-lab](https://github.com/Rajkumar-Ravichandran/agent-evals-lab).
 
 ```bash
 git clone https://github.com/Rajkumar-Ravichandran/context-sandbox-lab.git
 cd context-sandbox-lab
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-python -m context_sandbox.cli demo
-make check
+make check                    # 30+ tests + benchmark gate
+context-sandbox demo          # ~99% reduction on 51KB fixture
+context-sandbox report -o output/benchmark.html
+context-sandbox mcp           # stdio MCP tools for Cursor / Claude Code / Codex
 ```
 
-Example demo line:
+## What makes this helpful
 
-```text
-byte reduction         : 94.2%
-```
+| Capability | You get |
+|------------|---------|
+| **Sandbox** | Handles + metadata-only packets (no full stdout in context) |
+| **Search** | FTS5 retrieval per handle; safe query sanitization |
+| **Sessions** | File-backed `~/.context-sandbox/sandbox.db` + stats |
+| **Strategies** | Inline vs truncate vs sandbox — compare in code |
+| **Benchmarks** | `data/benchmarks/context-suite.json` — CI gate |
+| **MCP** | `sandbox_ingest`, `sandbox_search`, `sandbox_session_stats` |
+| **Integrations** | [Cursor](./integrations/CURSOR.md), [Claude Code](./integrations/CLAUDE_CODE.md), [Codex](./integrations/CODEX.md), [OpenCode](./integrations/OPENCODE.md), [agent-evals](./integrations/AGENT_EVALS.md), [TraceBench](./integrations/TRACE_BENCH.md) |
 
-## Why this exists (trend → engineering)
+## Plan & status
 
-| Fast riser (7d, Dec 2026) | Pattern |
-|---------------------------|---------|
-| [context-mode](https://github.com/mksglu/context-mode) | Sandbox tool output + FTS |
-| [stablyai/orca](https://github.com/stablyai/orca) | Agent fleet / ADE |
-| [pingdotgg/t3code](https://github.com/pingdotgg/t3code) | Control local agents remotely |
+- **[PLAN.md](./PLAN.md)** — comprehensive roadmap and acceptance matrix  
+- **[GOAL_STATUS.md](./GOAL_STATUS.md)** — phase tracking  
+- **[LAUNCH.md](./LAUNCH.md)** — distribution toward GitHub trending  
 
-We **replicate the sandbox pattern** and add **acceptance tests** so you can gate CI on context cost — not vibes.
-
-## API sketch
+## Quick API
 
 ```python
-from context_sandbox import ToolSandbox
+from context_sandbox.session import SandboxSession
 
-sb = ToolSandbox(preview_chars=0)  # metadata-only packet (smallest context)
-packet = sb.ingest("read_file", huge_stdout)
-# agent sees packet.context_text only — not `huge_stdout`
-snippets = sb.search(packet.handle, "error code 418")
+with SandboxSession.open() as sess:  # noqa: SIM117 — close() explicit
+    packet = sess.ingest("bash", huge_log)
+    print(packet.context_text)  # small
+    print(sess.search(packet.handle, "ERROR"))
 ```
-
-## Siblings
-
-- [agent-evals-lab](https://github.com/Rajkumar-Ravichandran/agent-evals-lab) — agent evaluation curriculum  
-- [TraceBench](https://github.com/Rajkumar-Ravichandran/TraceBench) — context efficiency benchmarks  
-- [backend-engineering-lab](https://github.com/Rajkumar-Ravichandran/backend-engineering-lab) — systems portfolio  
-
-**Launch checklist:** [LAUNCH.md](./LAUNCH.md) · **Plan:** [PLAN.md](./PLAN.md)
 
 MIT — [LICENSE](./LICENSE).

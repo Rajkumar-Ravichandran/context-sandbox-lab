@@ -1,62 +1,82 @@
-# Context sandbox lab — master plan
+# Context sandbox lab — comprehensive plan
 
-## 0. Trend signal (7d star velocity, Dec 2026)
+## 0. Trend identification (done)
 
-Sources: [Momentum 7d cohort](https://momentum.bitsky.ai/f/top-7d.html) (snapshot 2026-12-15), [awesome-ai-dev-tools trending](https://github.com/tiennm99/awesome-coding-agents), [Agent Harnesses digest 2026-12-13](https://github.com/RyanAlberts/best-of-Agent-Harnesses/releases/tag/digest-2026-12-13).
+Dec 2026 fastest **agent-harness** velocity: [mksglu/context-mode](https://github.com/mksglu/context-mode) (+5k/week, +12.7%). Thesis: **tool output must live outside the context window** with **search-on-demand**.
 
-| Rank | Repository | ~7d stars | Why it matters |
-|------|------------|-----------|----------------|
-| 1 | [stablyai/orca](https://github.com/stablyai/orca) | +20k | Parallel coding-agent fleet / ADE |
-| 2 | [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) | +16k | Mobile DeepSeek harness |
-| 3 | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) | +15k | Agent-native 3D + MCP |
-| — | **[mksglu/context-mode](https://github.com/mksglu/context-mode)** | **+5.3k / +12.7%** | **Tool-output sandbox + FTS search; fastest-growing harness category** |
-| — | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | +4.7k | Agent security audit skill |
-| — | [pingdotgg/t3code](https://github.com/pingdotgg/t3code) | +8.3k | Remote control for local agents |
-
-**Pick:** `context-mode` — replicable core (sandbox bulky tool output, retrieve via search) without cloning the full multi-agent plugin surface. We add an **eval-first PLAN**: measurable byte reduction, evidence recall, TraceBench benchmark bridge.
-
-**Reuse (do not rebuild):** [TraceBench](../TraceBench) `context_benchmark.py` for strategy comparison; [agent-evals-lab](../agent-evals-lab) adversarial tool-output stage for fuzz patterns.
+This repo becomes the **open, measurable, integratable** context tool — not a closed plugin.
 
 ---
 
-## 1. Deliverable
+## 1. Vision — “most helpful context tool”
 
-Python package `context_sandbox` in repo `context-sandbox-lab`:
-
-- `ToolSandbox` — ingest tool output → short **context packet** (handle + preview).
-- `SqliteFtsStore` — FTS5 search over stored bodies.
-- `metrics` — byte reduction ratio, estimated tokens.
-- `benchmark_bridge` — build `sandbox+search` call lists compatible with TraceBench context benchmarks.
-
----
-
-## 2. Acceptance matrix
-
-| ID | Criterion | Test |
-|----|-----------|------|
-| 1.1 | Full tool body never appears verbatim in context packet | `test_packet_excludes_full_body` |
-| 1.2 | ≥90% byte reduction vs inline on 50KB fixture | `test_reduction_large_output` |
-| 1.3 | FTS retrieves evidence substring after ingest | `test_fts_finds_evidence` |
-| 1.4 | Multi-handle isolation (wrong handle → no leak) | `test_handle_isolation` |
-| 2.1 | TraceBench benchmark: sandbox strategy beats baseline bytes with 100% evidence recall | `test_tracebench_bridge` (skip if sibling missing) |
-| 2.2 | Integration doc links TraceBench + context-mode inspiration | `test_integration_docs` |
+| Pillar | Deliverable |
+|--------|-------------|
+| **Store** | Durable SQLite FTS5 per session; handles never inline full bodies |
+| **Retrieve** | Safe FTS queries + fallback substring for evidence recall |
+| **Strategies** | Compare inline / truncate / sandbox-meta / sandbox+FTS pulls |
+| **Measure** | In-repo benchmark suite + CI gate + HTML report |
+| **Integrate** | MCP server, Claude Code hooks, Cursor/TraceBench/agent-evals runbooks |
+| **Harden** | Adversarial tool-output tests (injection, hyphens, colons, concurrency) |
 
 ---
 
-## 3. Phases
+## 2. Integration matrix (target)
 
-| Phase | Exit |
-|-------|------|
-| 0 | PLAN approved (this file) |
-| 1 | `context_sandbox` module + unit tests |
-| 2 | TraceBench bridge + fixture benchmark |
-| 3 | CI + README + PORTFIOLO cross-links |
+| Platform | Artifact | Status |
+|----------|----------|--------|
+| **Any MCP client** | `context-sandbox mcp` stdio server | Build |
+| **Claude Code** | `hooks/claude-code/post-tool-use.example.json` + shell | Build |
+| **Cursor** | `integrations/CURSOR.md` + MCP config snippet | Build |
+| **Codex / OpenCode** | `integrations/CODEX.md`, `OPENCODE.md` | Build |
+| **TraceBench** | Bridge + example strategy in `data/benchmarks/` | Build |
+| **agent-evals-lab** | Stage 7 fuzz fixtures + `integrations/AGENT_EVALS.md` | Build |
+| **CI** | `scripts/bench_gate.sh` + GitHub Actions | Build |
 
 ---
 
-## 4. Master checklist
+## 3. Acceptance matrix (comprehensive)
 
-- [x] Trend table + pick documented
-- [x] All acceptance IDs green
-- [x] `scripts/verify.sh` green
-- [x] GitHub push + LAUNCH.md for trending distribution
+| ID | Criterion | Test / gate |
+|----|-----------|-------------|
+| 1.1–1.4 | Core sandbox + FTS | `tests/test_context_sandbox.py` |
+| 2.1 | Persistent session + stats | `tests/test_session.py` |
+| 2.2 | Strategy comparison API | `tests/test_strategies.py` |
+| 2.3 | Benchmark gate passes default suite | `tests/test_benchmark_gate.py` |
+| 2.4 | HTML report renders | `tests/test_report.py` |
+| 3.1 | Adversarial queries safe | `tests/test_adversarial.py` |
+| 3.2 | Concurrent ingest | `tests/test_concurrent.py` |
+| 4.1 | MCP tools list/call smoke | `tests/test_mcp.py` |
+| 4.2 | Integration docs exist (6 files) | `tests/test_integrations.py` |
+| 5.1 | `bench_gate.sh` exit 0 in CI | workflow |
+
+---
+
+## 4. Phased execution
+
+| Phase | Scope | Exit |
+|-------|--------|------|
+| **1** | Session store, strategies, benchmark suite + gate | 20+ tests |
+| **2** | MCP + CLI (`bench`, `report`, `mcp`) | integratable locally |
+| **3** | Hooks + platform runbooks + sibling links | matrix ✅ |
+| **4** | TraceBench + agent-evals deep links / shared fixtures | portfolio hub |
+
+---
+
+## 5. Non-goals (honesty)
+
+- Replacing context-mode’s 17-agent installer matrix in v1.
+- Hosted SaaS or telemetry.
+- LLM summarization inside the hot path (strategy hook reserved for later).
+
+---
+
+## 6. Master checklist
+
+- [x] Trend pick documented
+- [x] Phase 1 complete
+- [x] Phase 2 complete
+- [x] Phase 3 complete
+- [x] 30+ tests green (`make check`)
+- [x] Linked from agent-evals-lab PORTFOLIO
+- [ ] Phase 4 — upstream PRs (awesome-lists, TraceBench example strategy publish)

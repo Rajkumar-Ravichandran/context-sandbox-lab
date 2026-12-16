@@ -9,4 +9,5 @@ fi
 source .venv/bin/activate
 pip install -q -e ".[dev]"
 pytest tests -q
-echo "context-sandbox-lab: all tests passed"
+context-sandbox bench
+echo "context-sandbox-lab: all tests + benchmark gate passed"

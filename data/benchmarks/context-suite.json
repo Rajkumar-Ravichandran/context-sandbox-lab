@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "context-sandbox-suite-v1",
+  "gates": {
+    "min_evidence_recall": 1.0,
+    "min_byte_reduction_sandbox_meta": 0.85
+  },
+  "cases": [
+    {
+      "id": "support-refund",
+      "tool_output": "Ticket 1842\nrefund window: 30 days\nproof of purchase is required\nDiagnostic noise: queue=orders retry=0 route=west cache=hit latency=14ms\n",
+      "required_evidence": ["refund window: 30 days", "proof of purchase is required"]
+    },
+    {
+      "id": "large-logs",
+      "tool_output_file": "data/fixtures/large_tool_output.txt",
+      "required_evidence": ["DIAGNOSTIC", "queue orders"]
+    }
+  ]
+}

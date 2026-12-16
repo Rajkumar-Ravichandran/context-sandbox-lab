@@ -1,4 +1,4 @@
-"""One-command demo for README / launch posts."""
+"""CLI: demo, bench, report, mcp."""
 
 from __future__ import annotations
 
@@ -6,11 +6,16 @@ import argparse
 import sys
 from pathlib import Path
 
+from context_sandbox.benchmark import DEFAULT_SUITE, load_suite, run_suite
 from context_sandbox.benchmark_bridge import calls_byte_total, sandbox_strategy_calls
 from context_sandbox.metrics import byte_reduction_ratio
+from context_sandbox.mcp_server import serve_stdio
+from context_sandbox.report import render_benchmark_html
 from context_sandbox.sandbox import ToolSandbox
+from context_sandbox.session import SandboxSession
 
 _FIXTURE = Path(__file__).resolve().parents[1] / "data" / "fixtures" / "large_tool_output.txt"
+_OUT = Path(__file__).resolve().parents[1] / "output"
 
 
 def run_demo() -> int:
@@ -33,16 +38,68 @@ def run_demo() -> int:
     print(f"  sandbox context        : {sandbox_bytes:,} bytes")
     print(f"  byte reduction         : {ratio:.1%}")
     print(f"  fts hit sample         : {(hits[0][:80] + '…') if hits else 'n/a'}")
-    print("  proof                  : pytest tests/ -q  &&  make check")
+    print("  proof                  : make check && context-sandbox bench")
+    return 0
+
+
+def run_bench(path: Path | None) -> int:
+    result = run_suite(load_suite(path))
+    print(json_summary(result))
+    return 0 if result["passed"] else 1
+
+
+def json_summary(result: dict) -> str:
+    agg = result["aggregate"]["sandbox-meta"]
+    status = "PASS" if result["passed"] else "FAIL"
+    return (
+        f"bench {result['suite_id']}: {status} "
+        f"recall={agg['evidence_recall']:.1%} "
+        f"reduction={agg['byte_reduction_vs_inline']:.1%}"
+    )
+
+
+def run_report(path: Path | None, out: Path) -> int:
+    result = run_suite(load_suite(path))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render_benchmark_html(result), encoding="utf-8")
+    print(f"wrote {out}")
+    return 0 if result["passed"] else 1
+
+
+def run_session_demo() -> int:
+    sess = SandboxSession.open(db_path=_OUT / "demo-session.db")
+    try:
+        p = sess.ingest("bash", "line\n" * 2000)
+        print(sess.stats())
+        print(p.context_text[:120])
+    finally:
+        sess.close()
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Context sandbox lab")
-    parser.add_argument("command", nargs="?", default="demo", choices=["demo"])
+    parser = argparse.ArgumentParser(description="Context sandbox — tool output outside context")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("demo", help="Print byte reduction demo")
+    bench_p = sub.add_parser("bench", help="Run benchmark gate")
+    bench_p.add_argument("--suite", type=Path, default=None)
+    report_p = sub.add_parser("report", help="HTML benchmark report")
+    report_p.add_argument("--suite", type=Path, default=None)
+    report_p.add_argument("-o", "--output", type=Path, default=_OUT / "benchmark.html")
+    sub.add_parser("mcp", help="MCP-style stdio server")
+    sub.add_parser("session-demo", help="Persistent session smoke")
     args = parser.parse_args(argv)
-    if args.command == "demo":
+    if args.cmd == "demo":
         return run_demo()
+    if args.cmd == "bench":
+        return run_bench(args.suite)
+    if args.cmd == "report":
+        return run_report(args.suite, args.output)
+    if args.cmd == "mcp":
+        serve_stdio()
+        return 0
+    if args.cmd == "session-demo":
+        return run_session_demo()
     return 1
 
 

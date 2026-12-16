@@ -1,14 +1,20 @@
 # TraceBench integration
 
-Sibling: [TraceBench](../TraceBench)
+Sibling: [TraceBench](https://github.com/Rajkumar-Ravichandran/TraceBench)
 
-1. Load `examples/context-benchmark.json`.
-2. For each case, build `sandbox-fts` strategy calls via `context_sandbox.benchmark_bridge.sandbox_strategy_calls`.
-3. Evaluate with `tracebench.context_benchmark.evaluate_benchmark`.
+| Layer | File |
+|-------|------|
+| OTLP trace suites | `examples/suite.json` |
+| Context byte strategies | `examples/context-benchmark.json` |
+| This repo’s suite | `data/benchmarks/context-suite.json` |
 
-Local test: `pytest tests/test_context_sandbox.py::test_tracebench_bridge` (skipped if TraceBench not checked out beside this repo).
+1. Run **in-repo gate**: `context-sandbox bench`
+2. Optional sibling bridge: `pytest tests/test_context_sandbox.py::test_tracebench_bridge`
+3. TraceBench CLI:
 
 ```bash
 cd ../TraceBench
 python -m tracebench context-benchmark examples/context-benchmark.json
 ```
+
+Publish HTML from both: `context-sandbox report` and TraceBench’s context report command.
