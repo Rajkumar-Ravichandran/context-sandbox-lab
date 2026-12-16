@@ -26,7 +26,7 @@ This repo becomes the **open, measurable, integratable** context tool — not a 
 | Platform | Artifact | Status |
 |----------|----------|--------|
 | **Any MCP client** | `context-sandbox mcp` stdio server | Build |
-| **Claude Code** | `hooks/claude-code/post-tool-use.example.json` + shell | Build |
+| **Claude Code** | `hooks/claude-code/post-tool-use.example.json` + `hook-filter` | Done |
 | **Cursor** | `integrations/CURSOR.md` + MCP config snippet | Build |
 | **Codex / OpenCode** | `integrations/CODEX.md`, `OPENCODE.md` | Build |
 | **TraceBench** | Bridge + example strategy in `data/benchmarks/` | Build |
@@ -48,6 +48,9 @@ This repo becomes the **open, measurable, integratable** context tool — not a 
 | 3.2 | Concurrent ingest | `tests/test_concurrent.py` |
 | 4.1 | MCP tools list/call smoke | `tests/test_mcp.py` |
 | 4.2 | Integration docs exist (6 files) | `tests/test_integrations.py` |
+| 4.3 | Post-tool hook replaces large `tool_output` | `tests/test_hooks_module.py` |
+| 4.4 | Summarize-lines strategy (deterministic) | `tests/test_summarize.py` |
+| 4.5 | TraceBench export artifact | `tests/test_tracebench_export.py` |
 | 5.1 | `bench_gate.sh` exit 0 in CI | workflow |
 
 ---
@@ -79,4 +82,5 @@ This repo becomes the **open, measurable, integratable** context tool — not a 
 - [x] Phase 3 complete
 - [x] 30+ tests green (`make check`)
 - [x] Linked from agent-evals-lab PORTFOLIO
-- [ ] Phase 4 — upstream PRs (awesome-lists, TraceBench example strategy publish)
+- [x] Phase 4 — in-repo TraceBench export + `export-tracebench` CLI
+- [ ] Phase 4b — upstream PRs (awesome-lists, TraceBench README link)

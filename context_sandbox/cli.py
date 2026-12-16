@@ -12,7 +12,9 @@ from context_sandbox.metrics import byte_reduction_ratio
 from context_sandbox.mcp_server import serve_stdio
 from context_sandbox.report import render_benchmark_html
 from context_sandbox.sandbox import ToolSandbox
+from context_sandbox.hooks import hook_filter_stdin
 from context_sandbox.session import SandboxSession
+from context_sandbox.tracebench_export import DEFAULT_IN, export as export_tracebench
 
 _FIXTURE = Path(__file__).resolve().parents[1] / "data" / "fixtures" / "large_tool_output.txt"
 _OUT = Path(__file__).resolve().parents[1] / "output"
@@ -88,6 +90,10 @@ def main(argv: list[str] | None = None) -> int:
     report_p.add_argument("-o", "--output", type=Path, default=_OUT / "benchmark.html")
     sub.add_parser("mcp", help="MCP-style stdio server")
     sub.add_parser("session-demo", help="Persistent session smoke")
+    sub.add_parser("hook-filter", help="Read hook JSON stdin; sandbox large tool_output")
+    export_p = sub.add_parser("export-tracebench", help="Write tracebench-with-sandbox.json")
+    export_p.add_argument("--in", dest="path_in", type=Path, default=None)
+    export_p.add_argument("-o", "--output", type=Path, default=None)
     args = parser.parse_args(argv)
     if args.cmd == "demo":
         return run_demo()
@@ -100,6 +106,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "session-demo":
         return run_session_demo()
+    if args.cmd == "hook-filter":
+        return hook_filter_stdin()
+    if args.cmd == "export-tracebench":
+        if args.path_in is None and not DEFAULT_IN.is_file():
+            print(f"TraceBench fixture missing: {DEFAULT_IN}", file=sys.stderr)
+            return 1
+        path = export_tracebench(args.path_in, args.output)
+        print(path)
+        return 0
     return 1
 
 

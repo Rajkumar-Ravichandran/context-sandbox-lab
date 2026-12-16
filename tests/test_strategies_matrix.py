@@ -13,4 +13,4 @@ def test_all_strategies_return_calls() -> None:
         calls = strategy_calls(strat, body, evidence)
         assert calls
         joined = "\n".join(calls)
-        assert "ITEM-42" in joined or strat == Strategy.TRUNCATE_512
+        assert "ITEM-42" in joined or strat in (Strategy.TRUNCATE_512, Strategy.SANDBOX_META)

@@ -6,6 +6,7 @@ from enum import Enum
 
 from context_sandbox.benchmark_bridge import calls_byte_total, evidence_recall, sandbox_strategy_calls
 from context_sandbox.metrics import byte_reduction_ratio, estimate_tokens
+from context_sandbox.summarize import summarize_lines
 
 
 class Strategy(str, Enum):
@@ -13,6 +14,7 @@ class Strategy(str, Enum):
     TRUNCATE_512 = "truncate-512"
     SANDBOX_META = "sandbox-meta"
     SANDBOX_FTS = "sandbox-fts"
+    SUMMARIZE_LINES = "summarize-lines"
 
 
 def strategy_calls(
@@ -28,6 +30,8 @@ def strategy_calls(
         return sandbox_strategy_calls(body, required_evidence, preview_chars=0)
     if strategy == Strategy.SANDBOX_FTS:
         return sandbox_strategy_calls(body, required_evidence, preview_chars=0)
+    if strategy == Strategy.SUMMARIZE_LINES:
+        return [summarize_lines(body)]
     raise ValueError(strategy)
 
 
