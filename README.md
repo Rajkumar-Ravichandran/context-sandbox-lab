@@ -13,6 +13,8 @@ context-sandbox report -o output/benchmark.html
 context-sandbox mcp           # stdio MCP tools for Cursor / Claude Code / Codex
 ```
 
+`make check` uses the local Python environment. It does not reinstall the package when `pytest` is already available, so repeat checks work offline. On a new environment, it installs the development dependencies once.
+
 ## What makes this helpful
 
 | Capability | You get |
