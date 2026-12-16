@@ -21,7 +21,7 @@ context-sandbox mcp           # stdio MCP tools for Cursor / Claude Code / Codex
 | **Search** | FTS5 retrieval per handle; safe query sanitization |
 | **Sessions** | File-backed `~/.context-sandbox/sandbox.db` + stats |
 | **Strategies** | Inline vs truncate vs sandbox — compare in code |
-| **Benchmarks** | `data/benchmarks/context-suite.json` — CI gate |
+| **Benchmarks** | `data/benchmarks/context-suite.json` — local benchmark gate |
 | **MCP** | `sandbox_ingest`, `sandbox_search`, `sandbox_session_stats` |
 | **Integrations** | [Cursor](./integrations/CURSOR.md), [Claude Code](./integrations/CLAUDE_CODE.md), [Codex](./integrations/CODEX.md), [OpenCode](./integrations/OPENCODE.md), [agent-evals](./integrations/AGENT_EVALS.md), [TraceBench](./integrations/TRACE_BENCH.md) |
 

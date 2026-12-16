@@ -8,4 +8,4 @@
 | Phase 1 — sessions/strategies/benchmarks | ✅ | Suite + gate |
 | Phase 2 — MCP + CLI | ✅ | `bench`, `report`, `mcp` |
 | Phase 3 — hooks + platform docs | ✅ | 6 integration runbooks |
-| 30+ tests + bench gate | ✅ | `make check` |
+| 30+ tests + bench gate | ✅ | Local `make check`; GitHub Actions are disabled |

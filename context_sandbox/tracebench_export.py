@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -19,7 +20,14 @@ def augment_benchmark(data: dict[str, Any]) -> dict[str, Any]:
         full = case["strategies"]["full-output"]["calls"][0]
         evidence = case["required_evidence"]
         case["strategies"]["sandbox-fts"] = {
-            "calls": sandbox_strategy_calls(full, evidence, preview_chars=0)
+            "calls": sandbox_strategy_calls(
+                full,
+                evidence,
+                preview_chars=0,
+                stable_handle=(
+                    f"tool://tool/{hashlib.sha256(case['id'].encode('utf-8')).hexdigest()[:12]}"
+                ),
+            )
         }
     return out
 
