@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
+from context_sandbox.adversarial import redact_for_context_preview
 from context_sandbox.store import SqliteFtsStore
 
 
@@ -41,9 +42,7 @@ class ToolSandbox:
                 "Retrieve with sandbox_search(handle, query)."
             )
         else:
-            preview = body[: self._preview_chars]
-            if len(body) > self._preview_chars:
-                preview += "…"
+            preview = redact_for_context_preview(body, self._preview_chars)
             context_text = (
                 f"[sandbox handle={handle} stored_bytes={stored_bytes}]\n"
                 f"Preview:\n{preview}\n"
