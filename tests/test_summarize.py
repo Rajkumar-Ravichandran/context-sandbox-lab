@@ -3,8 +3,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from context_sandbox.summarize import summarize_lines
 from context_sandbox.strategies import Strategy, evaluate_strategy
+from context_sandbox.summarize import summarize_lines
 
 
 def test_summarize_keeps_errors() -> None:
