@@ -6,6 +6,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Self
 
 from context_sandbox.sandbox import ContextPacket, ToolSandbox
 from context_sandbox.store import SqliteFtsStore
@@ -42,7 +43,9 @@ class SandboxSession:
         self._sandbox = ToolSandbox(preview_chars=self.preview_chars, store=self._store)
 
     @classmethod
-    def open(cls, session_id: str | None = None, *, db_path: Path | None = None) -> SandboxSession:
+    def open(
+        cls, session_id: str | None = None, *, db_path: Path | None = None
+    ) -> SandboxSession:
         sid = session_id or f"sess-{uuid.uuid4().hex[:10]}"
         kwargs: dict = {"session_id": sid}
         if db_path is not None:
@@ -76,7 +79,7 @@ class SandboxSession:
     def close(self) -> None:
         self._store.close()
 
-    def __enter__(self) -> SandboxSession:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_) -> None:

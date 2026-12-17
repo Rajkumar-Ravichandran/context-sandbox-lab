@@ -20,6 +20,7 @@ def test_cli_bench_passes() -> None:
         cwd=ROOT,
         capture_output=True,
         text=True,
+        check=False,
     )
     assert proc.returncode == 0
     assert "PASS" in proc.stdout

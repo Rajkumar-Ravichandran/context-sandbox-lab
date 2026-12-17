@@ -43,7 +43,9 @@ def test_reduction_large_output() -> None:
 
 
 def test_fts_finds_evidence() -> None:
-    body = "alpha\nrefund window: 30 days\nproof of purchase is required\n" + ("log " * 500)
+    body = "alpha\nrefund window: 30 days\nproof of purchase is required\n" + (
+        "log " * 500
+    )
     sb = ToolSandbox()
     try:
         packet = sb.ingest("ticket", body)
@@ -65,14 +67,18 @@ def test_handle_isolation() -> None:
 
 
 def test_pull_evidence_recall() -> None:
-    full = (
-        "Ticket 1842\nrefund window: 30 days\nproof of purchase is required\n"
-        + ("noise " * 400)
+    full = "Ticket 1842\nrefund window: 30 days\nproof of purchase is required\n" + (
+        "noise " * 400
     )
     calls = sandbox_strategy_calls(
         full, ["refund window: 30 days", "proof of purchase is required"]
     )
-    assert evidence_recall(calls, ["refund window: 30 days", "proof of purchase is required"]) == 1.0
+    assert (
+        evidence_recall(
+            calls, ["refund window: 30 days", "proof of purchase is required"]
+        )
+        == 1.0
+    )
     inline_bytes = len(full.encode("utf-8"))
     sandbox_bytes = calls_byte_total(calls)
     assert byte_reduction_ratio(inline_bytes, sandbox_bytes) >= 0.5
@@ -83,7 +89,7 @@ def test_tracebench_bridge() -> None:
     sys.path.insert(0, str(ROOT.parent / "TraceBench" / "src"))
     from tracebench.context_benchmark import evaluate_benchmark, load_benchmark
 
-    bench = load_benchmark(TRACEBENCH_BENCH)
+    load_benchmark(TRACEBENCH_BENCH)
     augmented = json.loads(TRACEBENCH_BENCH.read_text())
     for case in augmented["cases"]:
         full = case["strategies"]["full-output"]["calls"][0]

@@ -5,7 +5,6 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
-from context_sandbox.metrics import estimate_tokens
 from context_sandbox.store import SqliteFtsStore
 
 
@@ -24,7 +23,9 @@ class ContextPacket:
 
 
 class ToolSandbox:
-    def __init__(self, *, preview_chars: int = 400, store: SqliteFtsStore | None = None) -> None:
+    def __init__(
+        self, *, preview_chars: int = 400, store: SqliteFtsStore | None = None
+    ) -> None:
         self._preview_chars = preview_chars
         self._store = store or SqliteFtsStore()
         self._owns_store = store is None
