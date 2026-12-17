@@ -15,14 +15,16 @@ context-sandbox mcp           # stdio MCP tools for Cursor / Claude Code / Codex
 
 `make check` uses the local Python environment. It does not reinstall the package when `pytest` is already available, so repeat checks work offline. On a new environment, it installs the development dependencies once.
 
+The benchmark reports metadata-only output separately from metadata plus FTS evidence pulls. Metadata-only has no evidence recall by design. The benchmark gate applies evidence recall to the FTS strategy. Every case with at least 2,000 inline bytes must meet the large-output reduction threshold. A suite with no large case fails this gate. This avoids counting retrieval evidence as part of the initial metadata packet and prevents one strong case from hiding a weak case.
+
 ## What makes this helpful
 
 | Capability | You get |
 |------------|---------|
-| **Sandbox** | Handles + metadata-only packets (no full stdout in context) |
-| **Search** | FTS5 retrieval per handle; safe query sanitization; at most 20 snippets per call |
+| **Sandbox** | Metadata-only packets keep the full tool output outside context |
+| **Search** | FTS5 retrieval returns matching evidence on demand; safe query sanitization; at most 20 snippets per call |
 | **Sessions** | File-backed `~/.context-sandbox/sandbox.db` + stats |
-| **Strategies** | Inline vs truncate vs sandbox — compare in code |
+| **Strategies** | Compare inline, truncation, metadata-only, and metadata plus FTS retrieval |
 | **Benchmarks** | `data/benchmarks/context-suite.json` — local benchmark gate |
 | **MCP** | `sandbox_ingest`, `sandbox_search`, `sandbox_session_stats` |
 | **Integrations** | [Cursor](./integrations/CURSOR.md), [Claude Code](./integrations/CLAUDE_CODE.md), [Codex](./integrations/CODEX.md), [OpenCode](./integrations/OPENCODE.md), [agent-evals](./integrations/AGENT_EVALS.md), [TraceBench](./integrations/TRACE_BENCH.md) |

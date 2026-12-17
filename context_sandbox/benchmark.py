@@ -38,29 +38,57 @@ def run_suite(suite: dict[str, Any]) -> dict[str, Any]:
             row["strategies"][strat.value] = evaluate_strategy(strat, body, evidence)
         case_rows.append(row)
     sandbox_meta = _aggregate(case_rows, Strategy.SANDBOX_META.value)
+    sandbox_fts = _aggregate(case_rows, Strategy.SANDBOX_FTS.value)
     failures: list[str] = []
-    if sandbox_meta["evidence_recall"] < min_recall:
-        failures.append(f"evidence_recall {sandbox_meta['evidence_recall']:.3f} < {min_recall}")
+    if sandbox_fts["evidence_recall"] < min_recall:
+        failures.append(
+            f"sandbox-fts evidence_recall {sandbox_fts['evidence_recall']:.3f} < {min_recall}"
+        )
     large_reductions: list[float] = []
     for case, src in zip(case_rows, suite["cases"], strict=True):
-        meta = case["strategies"][Strategy.SANDBOX_META.value]
-        if meta["evidence_recall"] < min_recall:
-            failures.append(f"{case['id']}: recall {meta['evidence_recall']:.3f}")
+        retrieval = case["strategies"][Strategy.SANDBOX_FTS.value]
+        if retrieval["evidence_recall"] < min_recall:
+            failures.append(
+                f"{case['id']}: sandbox-fts recall {retrieval['evidence_recall']:.3f} "
+                f"< {min_recall}"
+            )
         if "tool_output_file" in src:
             inline_bytes = len((ROOT / src["tool_output_file"]).read_bytes())
         else:
             inline_bytes = len(src["tool_output"].encode("utf-8"))
         if inline_bytes >= 2000:
-            large_reductions.append(meta["byte_reduction_vs_inline"])
+            reduction = retrieval["byte_reduction_vs_inline"]
+            large_reductions.append(reduction)
+            if reduction < min_reduction:
+                failures.append(
+                    f"{case['id']}: sandbox-fts byte_reduction {reduction:.3f} < {min_reduction}"
+                )
     if large_reductions:
         avg_large = sum(large_reductions) / len(large_reductions)
         if avg_large < min_reduction:
-            failures.append(f"large-case byte_reduction {avg_large:.3f} < {min_reduction}")
+            failures.append(
+                f"large-case average sandbox-fts byte_reduction {avg_large:.3f} "
+                f"< {min_reduction}"
+            )
+    else:
+        avg_large = None
+        failures.append("no case has at least 2000 inline bytes for the reduction gate")
+    gate = {
+        "status": "pass" if not failures else "fail",
+        "min_evidence_recall": min_recall,
+        "min_large_case_byte_reduction": min_reduction,
+        "large_case_count": len(large_reductions),
+        "large_case_average_byte_reduction": avg_large,
+    }
     return {
         "suite_id": suite["id"],
         "passed": not failures,
         "failures": failures,
-        "aggregate": {Strategy.SANDBOX_META.value: sandbox_meta},
+        "gate": gate,
+        "aggregate": {
+            Strategy.SANDBOX_META.value: sandbox_meta,
+            Strategy.SANDBOX_FTS.value: sandbox_fts,
+        },
         "cases": case_rows,
     }
 
