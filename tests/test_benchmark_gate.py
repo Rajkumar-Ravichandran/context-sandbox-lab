@@ -54,17 +54,20 @@ def test_benchmark_fails_when_no_large_case_exercises_reduction_gate() -> None:
 
 
 def test_reduction_gate_rejects_one_large_case_even_when_the_average_passes() -> None:
-    noise = "noise filler records parser cache line\n" * 65
+    evidence = [f"important fact {i:02d}: value {i}" for i in range(8)]
+    noise = "noise filler records parser cache line\n" * 180
+    small_body = "\n".join(evidence) + "\n" + noise
+    large_body = "\n".join(evidence) + "\n" + noise * 1000
     cases = [
         {
             "id": "below-threshold",
-            "tool_output": "important fact: 7\n" + noise,
-            "required_evidence": ["important fact: 7"],
+            "tool_output": small_body,
+            "required_evidence": evidence,
         },
         {
             "id": "well-above-threshold",
-            "tool_output": "important fact: 7\n" + noise * 1000,
-            "required_evidence": ["important fact: 7"],
+            "tool_output": large_body,
+            "required_evidence": evidence,
         },
     ]
 

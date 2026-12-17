@@ -31,7 +31,7 @@ The benchmark reports metadata-only output separately from metadata plus FTS evi
 
 ### Tool-output preview safety
 
-The default preview withholds its text when it contains one of the listed instruction-like markers, including matches with Unicode compatibility forms, case changes, invisible format characters, or extra whitespace. The full output remains in the local store, and search can still return matching text. This narrow lexical check does not detect paraphrases or general prompt injection. Treat retrieved tool output as untrusted input and enforce instruction boundaries in the agent that consumes it.
+The default preview and retrieved search snippets withhold their text when they contain a listed instruction-like marker. Detection includes Unicode compatibility forms, case changes, invisible format characters, and extra whitespace. The full output remains in the local store. This narrow lexical check does not detect paraphrases or general prompt injection, and other snippets can still contain untrusted instructions. Treat all retrieved tool output as untrusted input and enforce instruction boundaries in the agent that consumes it.
 
 ## Plan & status
 

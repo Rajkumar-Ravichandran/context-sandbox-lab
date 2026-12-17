@@ -9,7 +9,7 @@ from context_sandbox.strategies import Strategy, evaluate_strategy, strategy_cal
 
 def test_sandbox_beats_inline_on_large_body() -> None:
     body = (ROOT / "data/fixtures/large_tool_output.txt").read_text()
-    evidence = ["DIAGNOSTIC", "queue orders"]
+    evidence = ["DIAGNOSTIC", "queue=orders"]
     metadata = evaluate_strategy(Strategy.SANDBOX_META, body, evidence)
     retrieved = evaluate_strategy(Strategy.SANDBOX_FTS, body, evidence)
     inline = evaluate_strategy(Strategy.FULL_INLINE, body, evidence)
