@@ -6,6 +6,8 @@ import sqlite3
 import threading
 from pathlib import Path
 
+MAX_SEARCH_RESULTS = 20
+
 
 class SqliteFtsStore:
     def __init__(self, db_path: str | Path | None = None) -> None:
@@ -79,6 +81,10 @@ class SqliteFtsStore:
             self._conn.commit()
 
     def search(self, handle: str, query: str, *, limit: int = 5) -> list[str]:
+        if isinstance(limit, bool) or not isinstance(limit, int):
+            raise TypeError("limit must be an integer")
+        if not 1 <= limit <= MAX_SEARCH_RESULTS:
+            raise ValueError(f"limit must be between 1 and {MAX_SEARCH_RESULTS}")
         safe_q = _fts_query(query)
         if not safe_q:
             return []
