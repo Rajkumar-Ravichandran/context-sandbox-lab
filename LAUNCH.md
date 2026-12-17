@@ -22,7 +22,7 @@ Trending is **velocity** (stars/day), not quality alone. This repo is positioned
 | **X / Twitter** | “context-mode proved sandboxing works; we open-sourced the **eval harness** — 90%+ bytes out of context with FTS recall tests.” Link demo output, not a wall of text. |
 | **Hacker News** | Title: *Show HN: Open eval harness for sandboxing agent tool output (FTS + byte gates)* — emphasize measurement vs plugin. |
 | **Reddit** | r/LocalLLaMA, r/ClaudeAI — “how we test context sandboxing without shipping another IDE plugin” |
-| **Lists** | PR to `tiennm99/awesome-coding-agents` under “Context / cost” (one paragraph + link). |
+| **Lists** | Done: [awesome-ai-dev-tools PR #15](https://github.com/tiennm99/awesome-ai-dev-tools/pull/15) (context-mode); [issue #16](https://github.com/tiennm99/awesome-ai-dev-tools/issues/16) for this repo at 1k★. |
 | **Sibling repos** | Link from agent-evals-lab + TraceBench README “Related”. |
 
 ## What *not* to do

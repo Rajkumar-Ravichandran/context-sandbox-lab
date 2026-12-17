@@ -83,4 +83,4 @@ This repo becomes the **open, measurable, integratable** context tool — not a 
 - [x] 30+ tests green (`make check`)
 - [x] Linked from agent-evals-lab PORTFOLIO
 - [x] Phase 4 — in-repo TraceBench export + `export-tracebench` CLI
-- [ ] Phase 4b — upstream PRs (awesome-lists, TraceBench README link)
+- [x] Phase 4b — awesome PR #15, issue #16, TraceBench PR #33 (`docs/UPSTREAM_PR.md`)
