@@ -51,12 +51,15 @@ def run_bench(path: Path | None) -> int:
 
 
 def json_summary(result: dict) -> str:
-    agg = result["aggregate"]["sandbox-meta"]
+    agg = result["aggregate"]["sandbox-fts"]
+    gate = result["gate"]
     status = "PASS" if result["passed"] else "FAIL"
+    large_avg = gate["large_case_average_byte_reduction"]
+    large_text = "n/a" if large_avg is None else f"{large_avg:.1%}"
     return (
-        f"bench {result['suite_id']}: {status} "
-        f"recall={agg['evidence_recall']:.1%} "
-        f"reduction={agg['byte_reduction_vs_inline']:.1%}"
+        f"bench {result['suite_id']}: {status} sandbox-fts "
+        f"recall={agg['evidence_recall']:.1%} all-case-reduction={agg['byte_reduction_vs_inline']:.1%} "
+        f"large-case-reduction={large_text} ({gate['large_case_count']} cases)"
     )
 
 

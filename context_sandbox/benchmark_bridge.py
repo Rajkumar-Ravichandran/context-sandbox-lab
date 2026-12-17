@@ -5,6 +5,24 @@ from __future__ import annotations
 from context_sandbox.sandbox import ToolSandbox
 
 
+def sandbox_metadata_calls(
+    full_output: str,
+    *,
+    preview_chars: int = 0,
+    stable_handle: str | None = None,
+) -> list[str]:
+    """Return only the small ingest packet, without retrieving evidence snippets."""
+    sandbox = ToolSandbox(preview_chars=preview_chars)
+    try:
+        packet = sandbox.ingest("tool", full_output)
+        context = packet.context_text
+        if stable_handle is not None:
+            context = context.replace(packet.handle, stable_handle)
+        return [context]
+    finally:
+        sandbox.close()
+
+
 def sandbox_strategy_calls(
     full_output: str,
     required_evidence: list[str],
