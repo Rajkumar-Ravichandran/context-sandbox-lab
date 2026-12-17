@@ -15,6 +15,14 @@
       "id": "large-logs",
       "tool_output_file": "data/fixtures/large_tool_output.txt",
       "required_evidence": ["DIAGNOSTIC", "queue orders"]
+    },
+    {
+      "id": "finance-bench-snippet",
+      "tool_output": "Apple Inc. FY2024 10-K excerpt\nRevenue: $391.0B\nServices gross margin expanded to 74.0%\nFootnote: segment results exclude intercompany eliminations.\nNoise: table_id=4281 parser=v2 page=112 cache=warm\n",
+      "required_evidence": [
+        "Services gross margin expanded to 74.0%",
+        "intercompany eliminations"
+      ]
     }
   ]
 }
