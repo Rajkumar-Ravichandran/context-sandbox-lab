@@ -6,6 +6,8 @@ import sqlite3
 import threading
 from pathlib import Path
 
+MAX_SEARCH_RESULTS = 20
+
 
 class SqliteFtsStore:
     def __init__(self, db_path: str | Path | None = None) -> None:
@@ -31,11 +33,12 @@ class SqliteFtsStore:
     def ensure_session(self, session_id: str) -> None:
         import time
 
-        self._conn.execute(
-            "INSERT OR IGNORE INTO sessions(session_id, created_at) VALUES (?, ?)",
-            (session_id, time.time()),
-        )
-        self._conn.commit()
+        with self._lock:
+            self._conn.execute(
+                "INSERT OR IGNORE INTO sessions(session_id, created_at) VALUES (?, ?)",
+                (session_id, time.time()),
+            )
+            self._conn.commit()
 
     def attach_handle(
         self,
@@ -47,26 +50,29 @@ class SqliteFtsStore:
         context_bytes: int,
         created_at: float,
     ) -> None:
-        self._conn.execute(
-            "INSERT OR REPLACE INTO handles"
-            "(handle, session_id, tool_name, stored_bytes, context_bytes, created_at)"
-            " VALUES (?, ?, ?, ?, ?, ?)",
-            (handle, session_id, tool_name, stored_bytes, context_bytes, created_at),
-        )
-        self._conn.commit()
+        with self._lock:
+            self._conn.execute(
+                "INSERT OR REPLACE INTO handles"
+                "(handle, session_id, tool_name, stored_bytes, context_bytes, created_at)"
+                " VALUES (?, ?, ?, ?, ?, ?)",
+                (handle, session_id, tool_name, stored_bytes, context_bytes, created_at),
+            )
+            self._conn.commit()
 
     def list_handles(self, session_id: str) -> list[str]:
-        rows = self._conn.execute(
-            "SELECT handle FROM handles WHERE session_id = ? ORDER BY created_at",
-            (session_id,),
-        ).fetchall()
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT handle FROM handles WHERE session_id = ? ORDER BY created_at",
+                (session_id,),
+            ).fetchall()
         return [r["handle"] for r in rows]
 
     def session_rows(self, session_id: str) -> list[sqlite3.Row]:
-        return self._conn.execute(
-            "SELECT * FROM handles WHERE session_id = ? ORDER BY created_at",
-            (session_id,),
-        ).fetchall()
+        with self._lock:
+            return self._conn.execute(
+                "SELECT * FROM handles WHERE session_id = ? ORDER BY created_at",
+                (session_id,),
+            ).fetchall()
 
     def put(self, handle: str, body: str) -> None:
         with self._lock:
@@ -75,6 +81,10 @@ class SqliteFtsStore:
             self._conn.commit()
 
     def search(self, handle: str, query: str, *, limit: int = 5) -> list[str]:
+        if isinstance(limit, bool) or not isinstance(limit, int):
+            raise TypeError("limit must be an integer")
+        if not 1 <= limit <= MAX_SEARCH_RESULTS:
+            raise ValueError(f"limit must be between 1 and {MAX_SEARCH_RESULTS}")
         safe_q = _fts_query(query)
         if not safe_q:
             return []
@@ -94,7 +104,8 @@ class SqliteFtsStore:
         return row["body"] if row else None
 
     def close(self) -> None:
-        self._conn.close()
+        with self._lock:
+            self._conn.close()
 
 
 def _fts_query(raw: str) -> str:

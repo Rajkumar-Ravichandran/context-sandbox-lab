@@ -20,7 +20,7 @@ context-sandbox mcp           # stdio MCP tools for Cursor / Claude Code / Codex
 | Capability | You get |
 |------------|---------|
 | **Sandbox** | Handles + metadata-only packets (no full stdout in context) |
-| **Search** | FTS5 retrieval per handle; safe query sanitization |
+| **Search** | FTS5 retrieval per handle; safe query sanitization; at most 20 snippets per call |
 | **Sessions** | File-backed `~/.context-sandbox/sandbox.db` + stats |
 | **Strategies** | Inline vs truncate vs sandbox — compare in code |
 | **Benchmarks** | `data/benchmarks/context-suite.json` — local benchmark gate |

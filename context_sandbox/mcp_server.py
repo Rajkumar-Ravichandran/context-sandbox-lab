@@ -7,6 +7,7 @@ import sys
 from typing import Any
 
 from context_sandbox.session import SandboxSession
+from context_sandbox.store import MAX_SEARCH_RESULTS
 
 _SESSION: SandboxSession | None = None
 
@@ -45,6 +46,12 @@ def handle_message(msg: dict[str, Any]) -> dict[str, Any]:
                     "properties": {
                         "handle": {"type": "string"},
                         "query": {"type": "string"},
+                        "limit": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": MAX_SEARCH_RESULTS,
+                            "default": 5,
+                        },
                     },
                     "required": ["handle", "query"],
                 },
@@ -71,7 +78,18 @@ def handle_message(msg: dict[str, Any]) -> dict[str, Any]:
                 }
             )
         elif name == "sandbox_search":
-            hits = sess.search(arguments["handle"], arguments["query"])
+            try:
+                hits = sess.search(
+                    arguments["handle"],
+                    arguments["query"],
+                    limit=arguments.get("limit", 5),
+                )
+            except (TypeError, ValueError) as exc:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": mid,
+                    "error": {"code": -32602, "message": str(exc)},
+                }
             text = json.dumps({"hits": hits})
         elif name == "sandbox_session_stats":
             st = sess.stats()

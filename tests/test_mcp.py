@@ -9,8 +9,15 @@ from context_sandbox.mcp_server import handle_message
 
 def test_mcp_tools_list() -> None:
     out = handle_message({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
-    names = {t["name"] for t in out["result"]["tools"]}
+    tools = {t["name"]: t for t in out["result"]["tools"]}
+    names = set(tools)
     assert {"sandbox_ingest", "sandbox_search", "sandbox_session_stats"} <= names
+    assert tools["sandbox_search"]["inputSchema"]["properties"]["limit"] == {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "default": 5,
+    }
 
 
 def test_mcp_ingest_and_search(tmp_path: Path) -> None:
@@ -41,3 +48,23 @@ def test_mcp_ingest_and_search(tmp_path: Path) -> None:
     )
     hits = json.loads(out2["result"]["content"][0]["text"])["hits"]
     assert hits
+
+
+def test_mcp_search_rejects_out_of_range_limit(tmp_path: Path) -> None:
+    import context_sandbox.mcp_server as m
+    from context_sandbox.session import SandboxSession
+
+    m._SESSION = SandboxSession.open(db_path=tmp_path / "invalid-limit.db")
+    out = handle_message(
+        {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+                "name": "sandbox_search",
+                "arguments": {"handle": "missing", "query": "needle", "limit": -1},
+            },
+        }
+    )
+    assert out["error"]["code"] == -32602
+    assert "between 1 and 20" in out["error"]["message"]
