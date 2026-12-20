@@ -119,6 +119,19 @@ def test_pull_evidence_recall() -> None:
     assert byte_reduction_ratio(inline_bytes, sandbox_bytes) >= 0.5
 
 
+def test_pull_evidence_respects_total_utf8_byte_budget() -> None:
+    body = "alpha " + "界" * 500 + "\nbeta " + "界" * 500
+    sb = ToolSandbox()
+    try:
+        packet = sb.ingest("read_file", body)
+        lines = sb.pull_evidence(packet.handle, ["alpha", "beta"], max_bytes=80)
+        assert lines
+        assert sum(len(line.encode("utf-8")) for line in lines) <= 80
+        assert lines[-1].endswith("…[truncated]")
+    finally:
+        sb.close()
+
+
 @pytest.mark.skipif(not TRACEBENCH_BENCH.is_file(), reason="TraceBench sibling missing")
 def test_tracebench_bridge() -> None:
     sys.path.insert(0, str(ROOT.parent / "TraceBench" / "src"))
