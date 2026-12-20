@@ -55,6 +55,41 @@ def test_fts_finds_evidence() -> None:
         sb.close()
 
 
+def test_search_respects_utf8_byte_budget_without_splitting_text() -> None:
+    sb = ToolSandbox()
+    try:
+        packet = sb.ingest("read_file", "needle " + "界" * 200)
+        hits = sb.search(packet.handle, "needle", max_bytes=64)
+        assert hits
+        assert sum(len(hit.encode("utf-8")) for hit in hits) <= 64
+        assert hits[0].endswith("…[truncated]")
+        assert hits[0].encode("utf-8").decode("utf-8") == hits[0]
+    finally:
+        sb.close()
+
+
+@pytest.mark.parametrize("max_bytes", [True, 1.5, "64"])
+def test_search_byte_budget_requires_an_integer(max_bytes: object) -> None:
+    sb = ToolSandbox()
+    try:
+        packet = sb.ingest("read_file", "needle")
+        with pytest.raises(TypeError, match="max_bytes must be an integer"):
+            sb.search(packet.handle, "needle", max_bytes=max_bytes)  # type: ignore[arg-type]
+    finally:
+        sb.close()
+
+
+@pytest.mark.parametrize("max_bytes", [0, -1, 32_769])
+def test_search_byte_budget_rejects_out_of_range_values(max_bytes: int) -> None:
+    sb = ToolSandbox()
+    try:
+        packet = sb.ingest("read_file", "needle")
+        with pytest.raises(ValueError, match="max_bytes must be between 1 and 32768"):
+            sb.search(packet.handle, "needle", max_bytes=max_bytes)
+    finally:
+        sb.close()
+
+
 def test_handle_isolation() -> None:
     sb = ToolSandbox()
     try:

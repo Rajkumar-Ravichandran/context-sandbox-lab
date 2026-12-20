@@ -25,7 +25,7 @@ The benchmark reports metadata-only output separately from metadata plus FTS evi
 | Capability | You get |
 |------------|---------|
 | **Sandbox** | Metadata-only packets keep the full tool output outside context |
-| **Search** | FTS5 retrieval returns matching evidence on demand; safe query sanitization; at most 20 snippets per call |
+| **Search** | FTS5 retrieval returns matching evidence on demand; safe query sanitization; 8 KiB UTF-8 hit-text budget by default, configurable up to 32 KiB |
 | **Sessions** | File-backed `~/.context-sandbox/sandbox.db` + stats |
 | **Strategies** | Compare inline, truncation, metadata-only, and metadata plus FTS retrieval |
 | **Benchmarks** | `data/benchmarks/context-suite.json` — local benchmark gate |
@@ -50,7 +50,11 @@ from context_sandbox.session import SandboxSession
 with SandboxSession.open() as sess:  # noqa: SIM117 — close() explicit
     packet = sess.ingest("bash", huge_log)
     print(packet.context_text)  # small
-    print(sess.search(packet.handle, "ERROR"))
+    print(sess.search(packet.handle, "ERROR", max_bytes=4096))
 ```
+
+Search limits the combined UTF-8 bytes in returned hit text. The default budget is 8 KiB; a
+caller can request up to 32 KiB. If one hit exceeds the remaining budget, the result ends with
+`…[truncated]` when the budget can hold that marker. The limit excludes the MCP JSON wrapper.
 
 MIT — [LICENSE](./LICENSE).
