@@ -8,7 +8,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Self
 
-from context_sandbox.sandbox import ContextPacket, ToolSandbox
+from context_sandbox.sandbox import (
+    DEFAULT_SEARCH_MAX_BYTES,
+    ContextPacket,
+    ToolSandbox,
+)
 from context_sandbox.store import SqliteFtsStore
 
 DEFAULT_DB = Path.home() / ".context-sandbox" / "sandbox.db"
@@ -64,8 +68,15 @@ class SandboxSession:
         )
         return packet
 
-    def search(self, handle: str, query: str, *, limit: int = 5) -> list[str]:
-        return self._sandbox.search(handle, query, limit=limit)
+    def search(
+        self,
+        handle: str,
+        query: str,
+        *,
+        limit: int = 5,
+        max_bytes: int = DEFAULT_SEARCH_MAX_BYTES,
+    ) -> list[str]:
+        return self._sandbox.search(handle, query, limit=limit, max_bytes=max_bytes)
 
     def list_handles(self) -> list[str]:
         return self._store.list_handles(self.session_id)

@@ -6,6 +6,7 @@ import json
 import sys
 from typing import Any
 
+from context_sandbox.sandbox import DEFAULT_SEARCH_MAX_BYTES, MAX_SEARCH_MAX_BYTES
 from context_sandbox.session import SandboxSession
 from context_sandbox.store import MAX_SEARCH_RESULTS
 
@@ -40,7 +41,10 @@ def handle_message(msg: dict[str, Any]) -> dict[str, Any]:
             },
             {
                 "name": "sandbox_search",
-                "description": "FTS search within a sandboxed handle",
+                "description": (
+                    "FTS search within a sandboxed handle. max_bytes caps the combined UTF-8 "
+                    "bytes in returned hit text."
+                ),
                 "inputSchema": {
                     "type": "object",
                     "properties": {
@@ -51,6 +55,12 @@ def handle_message(msg: dict[str, Any]) -> dict[str, Any]:
                             "minimum": 1,
                             "maximum": MAX_SEARCH_RESULTS,
                             "default": 5,
+                        },
+                        "max_bytes": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": MAX_SEARCH_MAX_BYTES,
+                            "default": DEFAULT_SEARCH_MAX_BYTES,
                         },
                     },
                     "required": ["handle", "query"],
@@ -83,6 +93,7 @@ def handle_message(msg: dict[str, Any]) -> dict[str, Any]:
                     arguments["handle"],
                     arguments["query"],
                     limit=arguments.get("limit", 5),
+                    max_bytes=arguments.get("max_bytes", DEFAULT_SEARCH_MAX_BYTES),
                 )
             except (TypeError, ValueError) as exc:
                 return {

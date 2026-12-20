@@ -8,6 +8,37 @@ from dataclasses import dataclass
 from context_sandbox.adversarial import redact_for_context_preview
 from context_sandbox.store import SqliteFtsStore
 
+DEFAULT_SEARCH_MAX_BYTES = 8_192
+MAX_SEARCH_MAX_BYTES = 32_768
+
+
+def _validate_search_max_bytes(value: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError("max_bytes must be an integer")
+    if not 1 <= value <= MAX_SEARCH_MAX_BYTES:
+        raise ValueError(f"max_bytes must be between 1 and {MAX_SEARCH_MAX_BYTES}")
+    return value
+
+
+def _fit_hits_to_byte_budget(hits: list[str], max_bytes: int) -> list[str]:
+    result: list[str] = []
+    remaining = max_bytes
+    marker = "…[truncated]"
+    marker_bytes = marker.encode("utf-8")
+    for hit in hits:
+        encoded = hit.encode("utf-8")
+        if len(encoded) <= remaining:
+            result.append(hit)
+            remaining -= len(encoded)
+            continue
+        if remaining >= len(marker_bytes):
+            prefix = encoded[: remaining - len(marker_bytes)].decode("utf-8", errors="ignore")
+            result.append(prefix + marker)
+        elif remaining:
+            result.append(encoded[:remaining].decode("utf-8", errors="ignore"))
+        break
+    return [hit for hit in result if hit]
+
 
 @dataclass(frozen=True, slots=True)
 class ContextPacket:
@@ -56,9 +87,18 @@ class ToolSandbox:
             context_bytes=context_bytes,
         )
 
-    def search(self, handle: str, query: str, *, limit: int = 5) -> list[str]:
+    def search(
+        self,
+        handle: str,
+        query: str,
+        *,
+        limit: int = 5,
+        max_bytes: int = DEFAULT_SEARCH_MAX_BYTES,
+    ) -> list[str]:
+        max_bytes = _validate_search_max_bytes(max_bytes)
         hits = self._store.search(handle, query, limit=limit)
-        return [redact_for_context_preview(hit, limit=len(hit)) for hit in hits]
+        safe_hits = [redact_for_context_preview(hit, limit=len(hit)) for hit in hits]
+        return _fit_hits_to_byte_budget(safe_hits, max_bytes)
 
     def pull_evidence(self, handle: str, evidence_phrases: list[str]) -> list[str]:
         """Simulate agent pulling required evidence via search calls."""

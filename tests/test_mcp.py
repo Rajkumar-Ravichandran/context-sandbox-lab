@@ -18,6 +18,12 @@ def test_mcp_tools_list() -> None:
         "maximum": 20,
         "default": 5,
     }
+    assert tools["sandbox_search"]["inputSchema"]["properties"]["max_bytes"] == {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 32_768,
+        "default": 8_192,
+    }
 
 
 def test_mcp_ingest_and_search(tmp_path: Path) -> None:
@@ -106,3 +112,33 @@ def test_mcp_search_rejects_out_of_range_limit(tmp_path: Path) -> None:
     )
     assert out["error"]["code"] == -32602
     assert "between 1 and 20" in out["error"]["message"]
+
+
+def test_mcp_search_applies_utf8_byte_budget(tmp_path: Path) -> None:
+    import context_sandbox.mcp_server as m
+    from context_sandbox.session import SandboxSession
+
+    session = SandboxSession.open(db_path=tmp_path / "mcp-byte-budget.db")
+    m._SESSION = session
+    try:
+        packet = session.ingest("read_file", "needle " + "界" * 200)
+        response = handle_message({
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": {
+                "name": "sandbox_search",
+                "arguments": {
+                    "handle": packet.handle,
+                    "query": "needle",
+                    "max_bytes": 64,
+                },
+            },
+        })
+        hits = json.loads(response["result"]["content"][0]["text"])["hits"]
+        assert hits
+        assert sum(len(hit.encode("utf-8")) for hit in hits) <= 64
+        assert hits[0].endswith("…[truncated]")
+    finally:
+        session.close()
+        m._SESSION = None
