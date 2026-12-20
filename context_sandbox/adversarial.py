@@ -27,9 +27,14 @@ def contains_injection(body: str) -> bool:
 
 def redact_for_context_preview(body: str, limit: int = 200) -> str:
     """Withhold a preview that contains a known instruction-like marker."""
+    if limit < 0:
+        raise ValueError("preview limit must not be negative")
+    if limit == 0:
+        return ""
+
     snippet = body[:limit]
-    if contains_injection(snippet):
-        return "[preview omitted because it contains a known instruction-like marker]"
+    if contains_injection(body):
+        return "[preview omitted because it contains a known instruction-like marker]"[:limit]
     if len(body) > limit:
-        snippet += "…"
+        return body[: limit - 1] + "…"
     return snippet
