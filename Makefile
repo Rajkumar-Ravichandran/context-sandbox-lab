@@ -1,7 +1,9 @@
 .PHONY: check install
 
+PYTHON ?= python3.15
+
 install:
-	python3 -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
+	$(PYTHON) -m venv .venv && . .venv/bin/activate && python -m pip install -e ".[dev]"
 
 check:
 	./scripts/verify.sh

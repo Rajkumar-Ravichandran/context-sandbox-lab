@@ -13,6 +13,9 @@ context-sandbox report -o output/benchmark.html
 context-sandbox mcp           # stdio MCP tools for Cursor / Claude Code / Codex
 ```
 
+Requires Python 3.13, 3.14, or 3.15. The install target uses Python 3.15 by default. Set
+`PYTHON=python3.13` or `PYTHON=python3.14` to select another supported interpreter.
+
 `make check` uses the local Python environment. It does not reinstall the package when `pytest` is already available, so repeat checks work offline. On a new environment, it installs the development dependencies once.
 
 The benchmark reports metadata-only output separately from metadata plus FTS evidence pulls. Metadata-only has no evidence recall by design. The benchmark gate applies evidence recall to the FTS strategy. Every case with at least 2,000 inline bytes must meet the large-output reduction threshold. A suite with no large case fails this gate. This avoids counting retrieval evidence as part of the initial metadata packet and prevents one strong case from hiding a weak case.
