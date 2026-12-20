@@ -100,8 +100,15 @@ class ToolSandbox:
         safe_hits = [redact_for_context_preview(hit, limit=len(hit)) for hit in hits]
         return _fit_hits_to_byte_budget(safe_hits, max_bytes)
 
-    def pull_evidence(self, handle: str, evidence_phrases: list[str]) -> list[str]:
-        """Simulate agent pulling required evidence via search calls."""
+    def pull_evidence(
+        self,
+        handle: str,
+        evidence_phrases: list[str],
+        *,
+        max_bytes: int = DEFAULT_SEARCH_MAX_BYTES,
+    ) -> list[str]:
+        """Simulate evidence pulls with a total UTF-8 response byte budget."""
+        max_bytes = _validate_search_max_bytes(max_bytes)
         lines: list[str] = []
         for phrase in evidence_phrases:
             hits = self.search(handle, phrase, limit=2)
@@ -115,7 +122,7 @@ class ToolSandbox:
                     snippet = body[max(0, start - 20) : start + len(phrase) + 20]
                     safe_snippet = redact_for_context_preview(snippet, limit=len(snippet))
                     lines.append(f"search result: {safe_snippet}")
-        return lines
+        return _fit_hits_to_byte_budget(lines, max_bytes)
 
     def close(self) -> None:
         if self._owns_store:
