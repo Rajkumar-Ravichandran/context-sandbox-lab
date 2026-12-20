@@ -29,6 +29,10 @@ The benchmark reports metadata-only output separately from metadata plus FTS evi
 | **MCP** | `sandbox_ingest`, `sandbox_search`, `sandbox_session_stats` |
 | **Integrations** | [Cursor](./integrations/CURSOR.md), [Claude Code](./integrations/CLAUDE_CODE.md), [Codex](./integrations/CODEX.md), [OpenCode](./integrations/OPENCODE.md), [agent-evals](./integrations/AGENT_EVALS.md), [TraceBench](./integrations/TRACE_BENCH.md) |
 
+### Tool-output preview safety
+
+The default preview and retrieved search snippets withhold their text when they contain a listed instruction-like marker. Detection includes Unicode compatibility forms, case changes, invisible format characters, and extra whitespace. The full output remains in the local store. This narrow lexical check does not detect paraphrases or general prompt injection, and other snippets can still contain untrusted instructions. Treat all retrieved tool output as untrusted input and enforce instruction boundaries in the agent that consumes it.
+
 ## Plan & status
 
 - **[PLAN.md](./PLAN.md)** — comprehensive roadmap and acceptance matrix  

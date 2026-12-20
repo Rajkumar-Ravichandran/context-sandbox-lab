@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
+from context_sandbox.adversarial import redact_for_context_preview
 from context_sandbox.store import SqliteFtsStore
 
 
@@ -41,9 +42,7 @@ class ToolSandbox:
                 "Retrieve with sandbox_search(handle, query)."
             )
         else:
-            preview = body[: self._preview_chars]
-            if len(body) > self._preview_chars:
-                preview += "…"
+            preview = redact_for_context_preview(body, self._preview_chars)
             context_text = (
                 f"[sandbox handle={handle} stored_bytes={stored_bytes}]\n"
                 f"Preview:\n{preview}\n"
@@ -58,7 +57,8 @@ class ToolSandbox:
         )
 
     def search(self, handle: str, query: str, *, limit: int = 5) -> list[str]:
-        return self._store.search(handle, query, limit=limit)
+        hits = self._store.search(handle, query, limit=limit)
+        return [redact_for_context_preview(hit, limit=len(hit)) for hit in hits]
 
     def pull_evidence(self, handle: str, evidence_phrases: list[str]) -> list[str]:
         """Simulate agent pulling required evidence via search calls."""
@@ -66,14 +66,15 @@ class ToolSandbox:
         for phrase in evidence_phrases:
             hits = self.search(handle, phrase, limit=2)
             if hits:
-                lines.append(f"search({phrase!r}): {hits[0]}")
+                lines.append(f"search result: {hits[0]}")
             else:
                 # Fallback: substring in stored body for deterministic offline demos
                 body = self._store.get_body(handle) or ""
                 if phrase in body:
                     start = body.index(phrase)
                     snippet = body[max(0, start - 20) : start + len(phrase) + 20]
-                    lines.append(f"search({phrase!r}): {snippet}")
+                    safe_snippet = redact_for_context_preview(snippet, limit=len(snippet))
+                    lines.append(f"search result: {safe_snippet}")
         return lines
 
     def close(self) -> None:

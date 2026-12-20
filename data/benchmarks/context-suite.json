@@ -14,7 +14,7 @@
     {
       "id": "large-logs",
       "tool_output_file": "data/fixtures/large_tool_output.txt",
-      "required_evidence": ["DIAGNOSTIC", "queue orders"]
+      "required_evidence": ["DIAGNOSTIC", "queue=orders"]
     },
     {
       "id": "finance-bench-snippet",
