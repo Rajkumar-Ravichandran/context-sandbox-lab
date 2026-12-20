@@ -11,7 +11,7 @@ name = "context-sandbox-lab"
 version = "0.1.0"
 description = "Sandbox tool output + FTS search with eval gates (context-mode pattern)"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.13,<3.16"
 dependencies = []
 
 [project.scripts]
