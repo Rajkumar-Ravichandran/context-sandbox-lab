@@ -8,7 +8,7 @@ Inspired by the Dec 2026 surge in [context-mode](https://github.com/mksglu/conte
 git clone https://github.com/Rajkumar-Ravichandran/context-sandbox-lab.git
 cd context-sandbox-lab
 make check                    # 30+ tests + benchmark gate
-context-sandbox demo          # ~99% reduction on 51KB fixture
+context-sandbox demo          # ~99% reduction on a 177 KB fixture with unique evidence records
 context-sandbox report -o output/benchmark.html
 context-sandbox mcp           # stdio MCP tools for Cursor / Claude Code / Codex
 ```

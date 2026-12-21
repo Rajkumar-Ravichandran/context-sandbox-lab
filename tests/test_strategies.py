@@ -9,7 +9,9 @@ from context_sandbox.strategies import Strategy, evaluate_strategy, strategy_cal
 
 def test_sandbox_beats_inline_on_large_body() -> None:
     body = (ROOT / "data/fixtures/large_tool_output.txt").read_text()
-    evidence = ["DIAGNOSTIC", "queue=orders"]
+    evidence = ["incident ID INC4821", "root cause: connection pool exhaustion"]
+    assert all(body.count(fact) == 1 for fact in evidence)
+    assert all(fact not in evidence[0] for fact in evidence[1:])
     metadata = evaluate_strategy(Strategy.SANDBOX_META, body, evidence)
     retrieved = evaluate_strategy(Strategy.SANDBOX_FTS, body, evidence)
     inline = evaluate_strategy(Strategy.FULL_INLINE, body, evidence)
