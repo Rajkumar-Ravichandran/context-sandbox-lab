@@ -1,5 +1,7 @@
 # Context sandbox lab
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/rajkumar-ravichandran/context-sandbox-lab)](https://m8ven.ai/mcp/rajkumar-ravichandran/context-sandbox-lab?s=readme)
+
 Open **context tool** for coding agents: store bulky tool output **outside** the context window, **search** with SQLite FTS5, **prove** byte reduction and evidence recall, and **integrate** via MCP + platform runbooks.
 
 Inspired by the Dec 2026 surge in [context-mode](https://github.com/mksglu/context-mode); this repo is the **measurable, integratable** stack — benchmark gates, persistent sessions, hooks, and sibling links to [TraceBench](https://github.com/Rajkumar-Ravichandran/TraceBench) and [agent-evals-lab](https://github.com/Rajkumar-Ravichandran/agent-evals-lab).
