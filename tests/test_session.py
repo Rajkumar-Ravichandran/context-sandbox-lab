@@ -18,7 +18,7 @@ def test_session_persist_handles(tmp_path: Path) -> None:
     s2 = SandboxSession.open("sess-a", db_path=db)
     try:
         assert handle in s2.list_handles()
-        hits = s2.search(handle, "DIAGNOSTIC")
+        hits = s2.search(handle, "root cause connection pool exhaustion")
         assert hits
         st = s2.stats()
         assert st.handle_count == 1

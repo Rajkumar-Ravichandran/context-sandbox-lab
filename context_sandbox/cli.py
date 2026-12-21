@@ -25,7 +25,7 @@ _OUT = Path(__file__).resolve().parents[1] / "output"
 
 def run_demo() -> int:
     body = _FIXTURE.read_text() if _FIXTURE.is_file() else "log line\n" * 5000
-    evidence = ["DIAGNOSTIC", "queue orders"]
+    evidence = ["incident ID INC4821", "root cause: connection pool exhaustion"]
     inline = len(body.encode("utf-8"))
     calls = sandbox_strategy_calls(body, evidence, preview_chars=0)
     sandbox_bytes = calls_byte_total(calls)
@@ -34,7 +34,7 @@ def run_demo() -> int:
     sb = ToolSandbox(preview_chars=0)
     try:
         packet = sb.ingest("demo_tool", body)
-        hits = sb.search(packet.handle, "DIAGNOSTIC", limit=1)
+        hits = sb.search(packet.handle, "root cause connection pool exhaustion", limit=1)
     finally:
         sb.close()
 
