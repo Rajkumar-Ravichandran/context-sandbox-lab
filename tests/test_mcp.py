@@ -1,3 +1,4 @@
+import io
 import json
 import sys
 from pathlib import Path
@@ -5,6 +6,64 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from context_sandbox.mcp_server import handle_message
+
+
+def test_stdio_response_caps_json_escaped_utf8_bytes(monkeypatch) -> None:
+    import context_sandbox.mcp_server as m
+
+    monkeypatch.setattr(m, "MAX_STDIO_RESPONSE_BYTES", 256)
+    response = {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "result": {"content": [{"type": "text", "text": ('quote " slash \\ newline\n 😀' * 40)}]},
+    }
+
+    encoded = m._encode_stdio_response(response)
+    parsed = json.loads(encoded)
+
+    assert len(encoded.encode("utf-8")) <= 256
+    assert parsed["id"] == 9
+    assert json.loads(parsed["result"]["content"][0]["text"])["truncated"] is True
+
+
+def test_stdio_transport_writes_bounded_valid_json(monkeypatch) -> None:
+    import context_sandbox.mcp_server as m
+
+    monkeypatch.setattr(m, "MAX_STDIO_RESPONSE_BYTES", 256)
+    monkeypatch.setattr(m.sys, "stdin", io.StringIO('{"jsonrpc":"2.0","id":9}\n'))
+    output = io.StringIO()
+    monkeypatch.setattr(m.sys, "stdout", output)
+    monkeypatch.setattr(
+        m,
+        "handle_message",
+        lambda _message: {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "result": {"content": [{"type": "text", "text": ('escaped \\ newline\n 😀' * 40)}]},
+        },
+    )
+
+    m.serve_stdio()
+    encoded = output.getvalue().rstrip("\n")
+    parsed = json.loads(encoded)
+
+    assert len(encoded.encode("utf-8")) <= 256
+    assert parsed["id"] == 9
+    assert json.loads(parsed["result"]["content"][0]["text"])["truncated"] is True
+
+
+def test_stdio_response_uses_bounded_error_for_oversized_request_id(monkeypatch) -> None:
+    import context_sandbox.mcp_server as m
+
+    monkeypatch.setattr(m, "MAX_STDIO_RESPONSE_BYTES", 256)
+    response = {"jsonrpc": "2.0", "id": "x" * 1_000, "result": {"content": []}}
+
+    encoded = m._encode_stdio_response(response)
+    parsed = json.loads(encoded)
+
+    assert len(encoded.encode("utf-8")) <= 256
+    assert parsed["id"] is None
+    assert parsed["error"]["code"] == -32603
 
 
 def test_mcp_tools_list() -> None:
