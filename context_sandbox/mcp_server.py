@@ -11,6 +11,47 @@ from context_sandbox.session import SandboxSession
 from context_sandbox.store import MAX_SEARCH_RESULTS
 
 _SESSION: SandboxSession | None = None
+MAX_STDIO_RESPONSE_BYTES = 65_536
+
+
+def _encode_stdio_response(response: dict[str, Any]) -> str:
+    """Encode one JSON-RPC response within the transport byte limit."""
+    encoded = json.dumps(response, ensure_ascii=False, separators=(",", ":"))
+    if len(encoded.encode("utf-8")) <= MAX_STDIO_RESPONSE_BYTES:
+        return encoded
+
+    request_id = response.get("id")
+    truncated = {
+        "jsonrpc": "2.0",
+        "id": request_id,
+        "result": {
+            "content": [
+                {
+                    "type": "text",
+                    "text": json.dumps(
+                        {
+                            "truncated": True,
+                            "reason": "serialized response exceeded byte limit",
+                        },
+                        separators=(",", ":"),
+                    ),
+                }
+            ]
+        },
+    }
+    encoded = json.dumps(truncated, ensure_ascii=False, separators=(",", ":"))
+    if len(encoded.encode("utf-8")) <= MAX_STDIO_RESPONSE_BYTES:
+        return encoded
+
+    minimal_error = {
+        "jsonrpc": "2.0",
+        "id": None,
+        "error": {"code": -32603, "message": "serialized response exceeded byte limit"},
+    }
+    encoded = json.dumps(minimal_error, separators=(",", ":"))
+    if len(encoded.encode("utf-8")) > MAX_STDIO_RESPONSE_BYTES:
+        raise RuntimeError("stdio response byte limit is too small for a JSON-RPC error")
+    return encoded
 
 
 def _session() -> SandboxSession:
@@ -139,5 +180,5 @@ def serve_stdio() -> None:
             continue
         out = handle_message(msg)
         if out:
-            sys.stdout.write(json.dumps(out) + "\n")
+            sys.stdout.write(_encode_stdio_response(out) + "\n")
             sys.stdout.flush()

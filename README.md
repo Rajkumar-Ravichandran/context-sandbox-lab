@@ -60,4 +60,6 @@ formatted response, including result labels. Both use an 8 KiB default budget; a
 request up to 32 KiB. If one result exceeds the remaining budget, it ends with
 `…[truncated]` when the budget can hold that marker. The limit excludes the MCP JSON wrapper.
 
+The stdio MCP server also caps each serialized JSON-RPC response at 64 KiB. This cap counts UTF-8 bytes after JSON escaping. If a tool result is too large, the server returns a small structured truncation result. If the request ID alone prevents that response from fitting, the server returns a bounded JSON-RPC error with a null ID.
+
 MIT — [LICENSE](./LICENSE).
