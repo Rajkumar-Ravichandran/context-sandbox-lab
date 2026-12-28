@@ -1,24 +1,27 @@
 {
-  "schema_version": 1,
-  "id": "context-sandbox-suite-v1",
+  "schema_version": 2,
+  "id": "context-sandbox-suite-v2",
   "gates": {
     "min_evidence_recall": 1.0,
-    "min_byte_reduction_sandbox_meta": 0.85
+    "min_byte_reduction_sandbox_fts": 0.85
   },
   "cases": [
     {
       "id": "support-refund",
       "tool_output": "Ticket 1842\nrefund window: 30 days\nproof of purchase is required\nDiagnostic noise: queue=orders retry=0 route=west cache=hit latency=14ms\n",
+      "retrieval_queries": ["refund", "purchase"],
       "required_evidence": ["refund window: 30 days", "proof of purchase is required"]
     },
     {
       "id": "large-logs",
       "tool_output_file": "data/fixtures/large_tool_output.txt",
+      "retrieval_queries": ["INC4821", "root cause"],
       "required_evidence": ["incident ID INC4821", "root cause: connection pool exhaustion"]
     },
     {
       "id": "finance-bench-snippet",
       "tool_output": "Apple Inc. FY2024 10-K excerpt\nRevenue: $391.0B\nServices gross margin expanded to 74.0%\nFootnote: segment results exclude intercompany eliminations.\nNoise: table_id=4281 parser=v2 page=112 cache=warm\n",
+      "retrieval_queries": ["margin", "eliminations"],
       "required_evidence": [
         "Services gross margin expanded to 74.0%",
         "intercompany eliminations"

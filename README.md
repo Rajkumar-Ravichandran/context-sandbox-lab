@@ -20,7 +20,7 @@ Requires Python 3.13, 3.14, or 3.15. The install target uses Python 3.15 by defa
 
 `make check` uses the local Python environment. It does not reinstall the package when `pytest` is already available, so repeat checks work offline. On a new environment, it installs the development dependencies once.
 
-The benchmark reports metadata-only output separately from metadata plus FTS evidence pulls. Metadata-only has no evidence recall by design. The benchmark gate applies evidence recall to the FTS strategy. Every case with at least 2,000 inline bytes must meet the large-output reduction threshold. A suite with no large case fails this gate. This avoids counting retrieval evidence as part of the initial metadata packet and prevents one strong case from hiding a weak case.
+The benchmark reports metadata-only output separately from metadata plus FTS evidence pulls. Metadata-only has no evidence recall by design. Each case uses retrieval queries that differ from its scored evidence, so the evaluator does not supply the answer text as the query. The benchmark gate applies evidence recall to the FTS strategy. Every case with at least 2,000 inline bytes must meet the large-output reduction threshold. A suite with no large case fails this gate. This avoids counting retrieval evidence as part of the initial metadata packet and prevents one strong case from hiding a weak case.
 
 ## What makes this helpful
 
