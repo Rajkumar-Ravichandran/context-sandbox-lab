@@ -20,6 +20,8 @@ Requires Python 3.13, 3.14, or 3.15. The install target uses Python 3.15 by defa
 
 `make check` uses the local Python environment. It does not reinstall the package when `pytest` is already available, so repeat checks work offline. On a new environment, it installs the development dependencies once.
 
+Token estimates use UTF-8 bytes divided by four. They are a rough comparison metric, not counts from a model tokenizer.
+
 The benchmark reports metadata-only output separately from metadata plus FTS evidence pulls. Metadata-only has no evidence recall by design. Each case uses retrieval queries that differ from its scored evidence, so the evaluator does not supply the answer text as the query. The benchmark gate applies evidence recall to the FTS strategy. Every case with at least 2,000 inline bytes must meet the large-output reduction threshold. A suite with no large case fails this gate. This avoids counting retrieval evidence as part of the initial metadata packet and prevents one strong case from hiding a weak case.
 
 ## What makes this helpful
@@ -29,7 +31,7 @@ The benchmark reports metadata-only output separately from metadata plus FTS evi
 | **Sandbox** | Metadata-only packets keep the full tool output outside context |
 | **Search** | FTS5 retrieval returns matching evidence on demand; safe query sanitization; 8 KiB UTF-8 response budget by default, configurable up to 32 KiB |
 | **Sessions** | File-backed `~/.context-sandbox/sandbox.db` + stats |
-| **Strategies** | Compare inline, truncation, metadata-only, and metadata plus FTS retrieval |
+| **Strategies** | Compare full output, 512-character truncation, deterministic line filtering, metadata-only, and metadata plus FTS retrieval; report bytes, rough token estimates, and evidence recall |
 | **Benchmarks** | `data/benchmarks/context-suite.json` — local benchmark gate |
 | **MCP** | `sandbox_ingest`, `sandbox_search`, `sandbox_session_stats` |
 | **Integrations** | [Cursor](./integrations/CURSOR.md), [Claude Code](./integrations/CLAUDE_CODE.md), [Codex](./integrations/CODEX.md), [OpenCode](./integrations/OPENCODE.md), [agent-evals](./integrations/AGENT_EVALS.md), [TraceBench](./integrations/TRACE_BENCH.md) |

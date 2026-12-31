@@ -53,7 +53,9 @@ def run_suite(suite: dict[str, Any]) -> dict[str, Any]:
     gates = suite.get("gates", {})
     min_recall = float(gates.get("min_evidence_recall", 1.0))
     min_reduction = float(gates.get("min_byte_reduction_sandbox_fts", 0.85))
-    strategies = [Strategy.SANDBOX_META, Strategy.SANDBOX_FTS, Strategy.FULL_INLINE]
+    # Keep simple baselines beside the sandbox strategies. The suite can then
+    # show whether retrieval improves on truncation or deterministic filtering.
+    strategies = list(Strategy)
     case_rows = []
     for case in suite["cases"]:
         if "tool_output_file" in case:

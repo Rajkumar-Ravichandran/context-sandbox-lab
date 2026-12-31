@@ -14,6 +14,9 @@ def test_report_html_contains_suite_id() -> None:
     assert "<table>" in html
     assert "sandbox-meta" in html
     assert "sandbox-fts" in html
+    assert "truncate-512" in html
+    assert "summarize-lines" in html
+    assert "Estimated tokens" in html
     assert "Metadata-only packets omit evidence by design" in html
     assert (
         f"{result['gate']['large_case_average_byte_reduction']:.1%}" in html
