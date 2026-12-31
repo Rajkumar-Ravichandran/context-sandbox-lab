@@ -14,17 +14,45 @@ DEFAULT_SUITE = ROOT / "data" / "benchmarks" / "context-suite.json"
 
 def load_suite(path: Path | None = None) -> dict[str, Any]:
     suite = json.loads((path or DEFAULT_SUITE).read_text())
-    if suite.get("schema_version") != 1:
-        raise ValueError("schema_version must be 1")
-    if not suite.get("cases"):
-        raise ValueError("cases required")
+    validate_suite(suite)
     return suite
 
 
+def validate_suite(suite: dict[str, Any]) -> None:
+    if suite.get("schema_version") != 2:
+        raise ValueError("schema_version must be 2")
+    if not suite.get("cases"):
+        raise ValueError("cases required")
+    seen_ids: set[str] = set()
+    for case in suite["cases"]:
+        if not isinstance(case, dict):
+            raise ValueError("each case must be an object")
+        case_id = case.get("id")
+        if not isinstance(case_id, str) or not case_id.strip():
+            raise ValueError("each case requires a non-empty id")
+        if case_id in seen_ids:
+            raise ValueError(f"duplicate case id: {case_id}")
+        seen_ids.add(case_id)
+        if not isinstance(case.get("retrieval_queries"), list) or not case["retrieval_queries"]:
+            raise ValueError(f"{case_id}: retrieval_queries required")
+        evidence = case.get("required_evidence")
+        if not isinstance(evidence, list) or not evidence:
+            raise ValueError(f"{case_id}: required_evidence required")
+        if any(not isinstance(value, str) or not value.strip() for value in case["retrieval_queries"]):
+            raise ValueError(f"{case_id}: retrieval_queries must contain non-empty strings")
+        if any(not isinstance(value, str) or not value.strip() for value in evidence):
+            raise ValueError(f"{case_id}: required_evidence must contain non-empty strings")
+        has_inline_output = isinstance(case.get("tool_output"), str)
+        has_output_file = isinstance(case.get("tool_output_file"), str)
+        if has_inline_output == has_output_file:
+            raise ValueError(f"{case_id}: set exactly one of tool_output or tool_output_file")
+
+
 def run_suite(suite: dict[str, Any]) -> dict[str, Any]:
+    validate_suite(suite)
     gates = suite.get("gates", {})
     min_recall = float(gates.get("min_evidence_recall", 1.0))
-    min_reduction = float(gates.get("min_byte_reduction_sandbox_meta", 0.85))
+    min_reduction = float(gates.get("min_byte_reduction_sandbox_fts", 0.85))
     # Keep simple baselines beside the sandbox strategies. The suite can then
     # show whether retrieval improves on truncation or deterministic filtering.
     strategies = list(Strategy)
@@ -35,9 +63,14 @@ def run_suite(suite: dict[str, Any]) -> dict[str, Any]:
         else:
             body = case["tool_output"]
         evidence = case["required_evidence"]
-        row: dict[str, Any] = {"id": case["id"], "strategies": {}}
+        queries = case["retrieval_queries"]
+        row: dict[str, Any] = {
+            "id": case["id"],
+            "retrieval_queries": queries,
+            "strategies": {},
+        }
         for strat in strategies:
-            row["strategies"][strat.value] = evaluate_strategy(strat, body, evidence)
+            row["strategies"][strat.value] = evaluate_strategy(strat, body, evidence, queries)
         case_rows.append(row)
     sandbox_meta = _aggregate(case_rows, Strategy.SANDBOX_META.value)
     sandbox_fts = _aggregate(case_rows, Strategy.SANDBOX_FTS.value)

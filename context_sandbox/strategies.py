@@ -26,6 +26,7 @@ def strategy_calls(
     strategy: Strategy,
     body: str,
     required_evidence: list[str],
+    retrieval_queries: list[str] | None = None,
 ) -> list[str]:
     if strategy == Strategy.FULL_INLINE:
         return [body]
@@ -40,7 +41,7 @@ def strategy_calls(
     if strategy == Strategy.SANDBOX_FTS:
         return sandbox_strategy_calls(
             body,
-            required_evidence,
+            retrieval_queries or required_evidence,
             preview_chars=0,
             stable_handle="tool://tool/bench0000000",
         )
@@ -53,8 +54,9 @@ def evaluate_strategy(
     strategy: Strategy,
     body: str,
     required_evidence: list[str],
+    retrieval_queries: list[str] | None = None,
 ) -> dict[str, float | int]:
-    calls = strategy_calls(strategy, body, required_evidence)
+    calls = strategy_calls(strategy, body, required_evidence, retrieval_queries)
     inline_bytes = len(body.encode("utf-8"))
     out_bytes = calls_byte_total(calls)
     return {
