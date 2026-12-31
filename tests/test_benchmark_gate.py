@@ -13,8 +13,32 @@ def test_default_suite_passes_gate() -> None:
     assert result["aggregate"]["sandbox-fts"]["evidence_recall"] == 1.0
     for case in result["cases"]:
         strategies = case["strategies"]
+        assert set(strategies) == {
+            "full-inline",
+            "truncate-512",
+            "sandbox-meta",
+            "sandbox-fts",
+            "summarize-lines",
+        }
         assert strategies["sandbox-meta"]["output_bytes"] < strategies["sandbox-fts"]["output_bytes"]
         assert strategies["sandbox-fts"]["evidence_recall"] == 1.0
+
+
+def test_reported_baselines_expose_evidence_lost_by_truncation() -> None:
+    body = "noise\n" * 200 + "required record: ITEM-4821\n"
+    result = run_suite({
+        "id": "late-evidence",
+        "cases": [{
+            "id": "tail-record",
+            "tool_output": body,
+            "required_evidence": ["required record: ITEM-4821"],
+        }],
+    })
+    strategies = result["cases"][0]["strategies"]
+
+    assert strategies["truncate-512"]["evidence_recall"] == 0.0
+    assert strategies["sandbox-fts"]["evidence_recall"] == 1.0
+    assert strategies["summarize-lines"]["evidence_recall"] == 0.0
 
 
 def test_suite_schema_version() -> None:

@@ -29,7 +29,7 @@ The benchmark reports metadata-only output separately from metadata plus FTS evi
 | **Sandbox** | Metadata-only packets keep the full tool output outside context |
 | **Search** | FTS5 retrieval returns matching evidence on demand; safe query sanitization; 8 KiB UTF-8 response budget by default, configurable up to 32 KiB |
 | **Sessions** | File-backed `~/.context-sandbox/sandbox.db` + stats |
-| **Strategies** | Compare inline, truncation, metadata-only, and metadata plus FTS retrieval |
+| **Strategies** | Compare full output, 512-character truncation, deterministic line filtering, metadata-only, and metadata plus FTS retrieval; report bytes, rough token estimates, and evidence recall |
 | **Benchmarks** | `data/benchmarks/context-suite.json` — local benchmark gate |
 | **MCP** | `sandbox_ingest`, `sandbox_search`, `sandbox_session_stats` |
 | **Integrations** | [Cursor](./integrations/CURSOR.md), [Claude Code](./integrations/CLAUDE_CODE.md), [Codex](./integrations/CODEX.md), [OpenCode](./integrations/OPENCODE.md), [agent-evals](./integrations/AGENT_EVALS.md), [TraceBench](./integrations/TRACE_BENCH.md) |
